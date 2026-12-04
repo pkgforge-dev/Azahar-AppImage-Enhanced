@@ -88,10 +88,14 @@ sed -i '1i find_package(SPIRV-Headers)' ./externals/sirit/sirit/src/CMakeLists.t
 # HACK3
 qpaheader=$(find /usr/include -type f -name 'qplatformnativeinterface.h' -print -quit)
 sed -i "s|#include <qpa/qplatformnativeinterface.h>|#include <$qpaheader>|" ./src/citra_qt/bootmanager.cpp
+# HACK4
+sed -i '2i #include <climits>' ./externals/teakra/src/jit_x64.h
 
 mkdir -p ./build
 cd ./build
 
+# Azahar only builds against FFmpeg 7.x, Arch ships 9.x
+# CMake 4.5 import std scanning breaks with GCC 16 headers on aarch64
 cmake ../ \
 	-G Ninja                             \
 	-DCMAKE_CXX_COMPILER=clang++         \
@@ -105,6 +109,8 @@ cmake ../ \
 	-DENABLE_TESTS=OFF                   \
 	-DENABLE_ROOM_STANDALONE=OFF         \
 	-DUSE_SYSTEM_GLSLANG=ON              \
+	-DENABLE_FFMPEG=OFF                  \
+	-DCMAKE_CXX_SCAN_FOR_MODULES=OFF     \
 	-DCITRA_USE_PRECOMPILED_HEADERS=OFF  \
 	-DCMAKE_C_COMPILER_LAUNCHER=ccache   \
 	-DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
