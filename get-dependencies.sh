@@ -89,7 +89,11 @@ sed -i '1i find_package(SPIRV-Headers)' ./externals/sirit/sirit/src/CMakeLists.t
 qpaheader=$(find /usr/include -type f -name 'qplatformnativeinterface.h' -print -quit)
 sed -i "s|#include <qpa/qplatformnativeinterface.h>|#include <$qpaheader>|" ./src/citra_qt/bootmanager.cpp
 # HACK4
-sed -i '2i #include <climits>' ./externals/teakra/src/jit_x64.h
+# teakra's x64 JIT needs climits, the standard headers no longer pull it in
+teakra_jit=./externals/teakra/src/jit_x64.h
+if [ -f "$teakra_jit" ]; then
+	sed -i '2i #include <climits>' "$teakra_jit"
+fi
 
 mkdir -p ./build
 cd ./build
